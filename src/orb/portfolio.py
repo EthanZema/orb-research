@@ -71,9 +71,11 @@ def run_account(trades: list[TradeResult], scfg: StrategyConfig, acfg: AccountCo
             sod_equity = equity
 
         todays = by_day.get(day, [])
-        # Events in time order. Exits before entries at the same timestamp.
-        events = [(t.entry_ts, 1, i) for i, t in enumerate(todays)] + \
-                 [(t.exit_ts, 0, i) for i, t in enumerate(todays)]
+        # Events in time order. At one timestamp: other trades' exits free up
+        # buying power first (order 0), then entries (1). A trade stopped in its
+        # own entry bar exits after its entry (2).
+        events = [(t.entry_ts, 1, i, 1) for i, t in enumerate(todays)] + \
+                 [(t.exit_ts, 2 if t.exit_ts == t.entry_ts else 0, i, 0) for i, t in enumerate(todays)]
         events.sort(key=lambda e: (e[0], e[1]))
         open_pos: dict[int, Fill] = {}
         open_gross = 0.0
@@ -81,7 +83,7 @@ def run_account(trades: list[TradeResult], scfg: StrategyConfig, acfg: AccountCo
         n_today = 0
         bought_with_unsettled: set[int] = set()
 
-        for _, kind, i in events:
+        for _, _, i, kind in events:
             t = todays[i]
             if kind == 1:
                 if acfg.max_trades_per_day is not None and n_today >= acfg.max_trades_per_day:
@@ -126,6 +128,8 @@ def run_account(trades: list[TradeResult], scfg: StrategyConfig, acfg: AccountCo
                 else:
                     equity += f.pnl
 
+        if open_pos:
+            raise RuntimeError(f"{len(open_pos)} position(s) left open at end of {day.date()}")
         curve[day] = (settled + sum(a for _, a in pending)) if acfg.cash_account else equity
 
     res.equity = pd.Series(curve, name="equity")

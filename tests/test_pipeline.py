@@ -20,7 +20,7 @@ class FakeClient:
     """Deterministic SYNTHETIC market: each symbol/day gets seeded 1-min bars."""
 
     def assets(self, status="all"):
-        return pd.DataFrame({"symbol": SYMS, "exchange": "NASDAQ"})
+        return pd.DataFrame({"symbol": SYMS, "exchange": "NASDAQ", "name": [f"{s} Corp" for s in SYMS]})
 
     def _minutes(self, sym, day):
         rng = np.random.default_rng(zlib.crc32(f"{sym}{day.date()}".encode()))

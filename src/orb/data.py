@@ -22,6 +22,8 @@ ET = "America/New_York"
 CAL = xcals.get_calendar("XNYS")
 
 US_EXCHANGES = {"NYSE", "NASDAQ", "AMEX", "ARCA", "BATS"}
+ETF_NAME_PATTERN = (r"\bETF\b|\bETN\b|\bFund\b|\bTrust\b.*\bShares\b|iShares|SPDR|ProShares|Direxion|"
+                    r"Invesco QQQ|VanEck|WisdomTree|GraniteShares|\bLeveraged\b|\b[0-9]x\b")
 
 
 def sessions(start: str, end: str) -> pd.DatetimeIndex:
@@ -67,6 +69,9 @@ class DataStore:
         a = a[a["exchange"].isin(US_EXCHANGES)]
         # Plain tickers only: drops warrants, units, preferreds and other share classes with punctuation.
         a = a[a["symbol"].str.fullmatch(r"[A-Z]{1,5}")]
+        # Heuristic ETF/fund exclusion by name (Alpaca has no ETF flag). Imperfect: logged as a caveat.
+        fund = a["name"].fillna("").str.contains(ETF_NAME_PATTERN, case=False, regex=True)
+        a = a[~fund]
         return sorted(a["symbol"].unique())
 
     # ---- stage 1: daily bars

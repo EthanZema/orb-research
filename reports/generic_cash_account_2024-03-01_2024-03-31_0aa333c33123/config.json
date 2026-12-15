@@ -1,0 +1,36 @@
+{
+  "strategy": {
+    "name": "orb5_stocks_in_play",
+    "or_minutes": 5,
+    "min_open_price": 5.0,
+    "min_adv": 1000000,
+    "adv_lookback": 14,
+    "min_atr": 0.5,
+    "atr_lookback": 14,
+    "rvol_lookback": 14,
+    "min_rvol": 1.0,
+    "top_n": 20,
+    "stop_atr_frac": 0.1,
+    "allow_long": true,
+    "allow_short": true,
+    "slippage_bps": 5.0,
+    "commission_per_share": 0.0035,
+    "sec_fee_rate": 0.0,
+    "taf_per_share": 0.0,
+    "feed": "sip",
+    "adjustment": "split"
+  },
+  "account": {
+    "name": "generic_cash_account",
+    "starting_equity": 2000.0,
+    "risk_pct": 0.005,
+    "max_leverage": 1.0,
+    "cash_account": true,
+    "shorts_paper_only": true,
+    "settlement_days": 1,
+    "max_trades_per_day": 3,
+    "max_daily_loss_pct": 0.02
+  },
+  "start": "2024-03-01",
+  "end": "2024-03-31"
+}

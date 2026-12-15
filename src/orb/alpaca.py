@@ -28,6 +28,13 @@ class AlpacaError(RuntimeError):
     pass
 
 
+def _rfc3339(x) -> str:
+    """Alpaca requires explicit offsets. Naive input is treated as UTC."""
+    t = pd.Timestamp(x)
+    t = t.tz_localize("UTC") if t.tzinfo is None else t.tz_convert("UTC")
+    return t.strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
 class AlpacaClient:
     def __init__(self, feed: str = "sip", adjustment: str = "split",
                  session: requests.Session | None = None,
@@ -86,8 +93,8 @@ class AlpacaClient:
         params = {
             "symbols": ",".join(symbols),
             "timeframe": timeframe,
-            "start": pd.Timestamp(start).isoformat(),
-            "end": pd.Timestamp(end).isoformat(),
+            "start": _rfc3339(start),
+            "end": _rfc3339(end),
             "limit": 10000,
             "adjustment": self.adjustment,
             "feed": self.feed,

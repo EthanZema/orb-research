@@ -4,3 +4,5 @@ reports/*.md
 .venv/
 __pycache__/
 .env
+smoke.log
+*.log

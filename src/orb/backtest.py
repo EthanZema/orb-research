@@ -85,7 +85,9 @@ def run(cfg: RunConfig, store: DataStore) -> BacktestOutput:
     pre = prescreen(feat, s)
     pre_by_day = {d: g["symbol"].tolist() for d, g in pre.groupby("date")}
     parts = []
-    for day in pad:
+    for n, day in enumerate(pad):
+        if n % 20 == 0:
+            log.info("opening-range bars: session %d/%d", n, len(pad))
         d = pd.Timestamp(day).tz_localize(None) if pd.Timestamp(day).tzinfo else pd.Timestamp(day)
         syms = pre_by_day.get(d, [])
         if syms:
@@ -128,6 +130,7 @@ def write_report(out: BacktestOutput, outdir: str | Path) -> Path:
              "## Caveats (read first)",
              "- Simulated fills. 1-minute bars can't show intrabar order, so an entry bar that also touches the stop counts as a loss.",
              "- Survivorship: limited to symbols Alpaca's asset list still contains (active + inactive). Some delisted names may be missing.",
+             "- ETFs/funds are excluded by a name heuristic, which is imperfect.",
              "- Rules tagged UNVERIFIED in config.py come from secondary summaries of the paper and may differ from it.",
              "- Past results don't predict future results. This is research, not a recommendation.",
              *[f"- {n}" for n in out.data_notes], "",

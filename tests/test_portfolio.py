@@ -70,3 +70,13 @@ def test_commission_reduces_pnl():
     f = run_account([trade("2024-01-02", 5, 300)], s, acct, SESS).fills[0]
     assert f.cost == pytest.approx(2 * 1000 * 0.01)
     assert f.pnl == pytest.approx(1000 * 0.5 - 20)
+
+
+def test_same_bar_entry_and_stop_is_closed():
+    """A trade stopped in its own entry bar has exit_ts == entry_ts. It must still close
+    and return its cash. Regression test for a bug found on the first real-data run."""
+    acct = GENERIC_CASH_ACCOUNT.with_(starting_equity=2000, risk_pct=0.005)
+    t = trade("2024-01-02", 5, 5, exit=9.9)
+    res = run_account([t, trade("2024-01-03", 5, 10, sym="B")], S, acct, SESS)
+    assert [f.trade.symbol for f in res.fills] == ["T", "B"]
+    assert res.equity.iloc[-1] > 1900
