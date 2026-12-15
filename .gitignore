@@ -1,0 +1,6 @@
+data/
+reports/*.md
+!reports/.gitkeep
+.venv/
+__pycache__/
+.env
