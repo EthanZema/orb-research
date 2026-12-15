@@ -6,3 +6,4 @@ __pycache__/
 .env
 smoke.log
 *.log
+/run_dev.sh
